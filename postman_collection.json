@@ -1,0 +1,385 @@
+{
+  "info": {
+    "_postman_id": "7b2c7c3e-6e45-4c11-9c0c-8a5c5f6e8d01",
+    "name": "Mini Bank Management System API",
+    "description": "Postman collection for testing Customer Auth, Profiles, Bank Accounts, Deposits, Withdrawals, Transfers, Statements, and Admin Management endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "account_id",
+      "value": "1"
+    },
+    {
+      "key": "target_account_number",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth & Profile",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"password_confirm\": \"StrongPassword123!\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Smith\",\n  \"phone_number\": \"01700000001\",\n  \"address\": \"123 Main Street\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", ""]
+            }
+          }
+        },
+        {
+          "name": "Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', data.access);",
+                  "    pm.collectionVariables.set('refresh_token', data.refresh);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"StrongPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login", ""]
+            }
+          }
+        },
+        {
+          "name": "View Own Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Own Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"01811112222\",\n  \"address\": \"456 Lake View Road\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create Bank Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('account_id', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_type\": \"SAVINGS\",\n  \"daily_withdrawal_limit\": \"5000.00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", ""]
+            }
+          }
+        },
+        {
+          "name": "List Own Accounts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/accounts/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", ""]
+            }
+          }
+        },
+        {
+          "name": "View Account Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/accounts/{{account_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "{{account_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Check Account Balance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/accounts/{{account_id}}/balance/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "{{account_id}}", "balance", ""]
+            }
+          }
+        },
+        {
+          "name": "Download Account Statement (CSV)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/accounts/{{account_id}}/statement/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "{{account_id}}", "statement", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Deposit Money",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": \"1000.00\",\n  \"description\": \"Salary deposit\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transactions/deposit/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", "deposit", ""]
+            }
+          }
+        },
+        {
+          "name": "Withdraw Money",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": \"200.00\",\n  \"description\": \"ATM withdrawal\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transactions/withdraw/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", "withdraw", ""]
+            }
+          }
+        },
+        {
+          "name": "Transfer Money",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_account_id\": {{account_id}},\n  \"to_account_number\": \"{{target_account_number}}\",\n  \"amount\": \"150.00\",\n  \"description\": \"Transfer to friend\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transactions/transfer/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", "transfer", ""]
+            }
+          }
+        },
+        {
+          "name": "View Transaction History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/transactions/?page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transactions", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "transaction_type",
+                  "value": "DEPOSIT",
+                  "disabled": true
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-01-01",
+                  "disabled": true
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-31",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Management",
+      "item": [
+        {
+          "name": "Admin List Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/admin/customers/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "customers", ""]
+            }
+          }
+        },
+        {
+          "name": "Admin List All Accounts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/admin/accounts/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "accounts", ""]
+            }
+          }
+        },
+        {
+          "name": "Admin Freeze/Activate Account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FROZEN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/accounts/{{account_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "accounts", "{{account_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "Admin List All Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/admin/transactions/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "transactions", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
